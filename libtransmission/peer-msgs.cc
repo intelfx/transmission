@@ -2034,11 +2034,16 @@ void tr_peerMsgsImpl::check_request_timeout(time_t const now)
 
     if (ok)
     {
-        ok = tor_.ensure_piece_is_checked(req.index).value_or(false);
+        auto const checked = tor_.ensure_piece_is_checked(req.index);
+        ok = checked.value_or(false);
 
-        if (!ok)
+        if (!checked)
         {
             tor_.error().set_local_error(fmt::format("Please Verify Local Data! Piece #{:d} is corrupt.", req.index));
+        }
+        else if (!*checked)
+        {
+            tor_.drop_corrupt_piece(req.index);
         }
     }
 
