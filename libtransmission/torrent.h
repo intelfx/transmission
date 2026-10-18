@@ -659,6 +659,9 @@ struct tr_torrent
     // or an empty optional if it could not be read
     [[nodiscard]] std::optional<bool> ensure_piece_is_checked(tr_piece_index_t piece);
 
+    // Forgets a piece whose data on disk turned out to be corrupt, so that it gets downloaded again
+    void drop_corrupt_piece(tr_piece_index_t piece);
+
     /// METAINFO - MAGNET
 
     void maybe_start_metadata_transfer(int64_t size) noexcept;

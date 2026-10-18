@@ -2727,6 +2727,22 @@ void tr_torrent::mark_changed()
     return checked;
 }
 
+void tr_torrent::drop_corrupt_piece(tr_piece_index_t const piece)
+{
+    TR_ASSERT(has_piece(piece));
+
+    tr_logAddWarnTor(
+        this,
+        fmt::format(fmt::runtime(_("Piece #{piece} is corrupt and will be downloaded again")), fmt::arg("piece", piece)));
+
+    bytes_corrupt_ += piece_size(piece);
+    set_has_piece(piece, false);
+    set_needs_completeness_check();
+    set_dirty();
+    mark_changed();
+    got_bad_piece_.emit(this, piece);
+}
+
 // --- RESUME HELPER
 
 tr_bitfield const& tr_torrent::ResumeHelper::checked_pieces() const noexcept
