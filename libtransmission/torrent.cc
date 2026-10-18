@@ -1615,11 +1615,9 @@ void tr_torrentVerify(tr_torrent* tor)
                 tor->stop_now();
             }
 
+            // don't start re-downloading everything if the drive is missing
             if (did_files_disappear(tor))
             {
-                tor->error().set_local_error(
-                    _("Paused torrent as no data was found! Ensure your drives are connected or use \"Set Location\", "
-                      "then use \"Verify Local Data\" again. To re-download, start the torrent."));
                 tor->start_when_stable_ = false;
             }
 
@@ -1747,6 +1745,13 @@ void tr_torrent::VerifyMediator::on_verify_done(bool const aborted)
                 }
 
                 tor->recheck_completeness();
+
+                // the local data has just been checked in full,
+                // which supersedes any earlier complaint about it
+                if (tor->error().error_type() == TR_STAT_LOCAL_ERROR)
+                {
+                    tor->error().clear();
+                }
 
                 if (tor->verify_done_callback_)
                 {
