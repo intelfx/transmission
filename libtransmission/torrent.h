@@ -655,7 +655,9 @@ struct tr_torrent
 
     /// METAINFO - PIECE CHECKSUMS
 
-    [[nodiscard]] bool ensure_piece_is_checked(tr_piece_index_t piece);
+    // Returns whether the piece is known or found to be good,
+    // or an empty optional if it could not be read
+    [[nodiscard]] std::optional<bool> ensure_piece_is_checked(tr_piece_index_t piece);
 
     /// METAINFO - MAGNET
 
@@ -1203,7 +1205,7 @@ private:
         return checked_pieces_.test(piece);
     }
 
-    [[nodiscard]] bool check_piece(tr_piece_index_t piece) const;
+    [[nodiscard]] std::optional<bool> check_piece(tr_piece_index_t piece) const;
 
     [[nodiscard]] constexpr std::optional<uint16_t> effective_idle_limit_minutes() const noexcept
     {

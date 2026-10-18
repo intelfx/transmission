@@ -11,6 +11,7 @@
 
 #include <cstddef> // size_t
 #include <cstdint> // uint8_t, uint32_t
+#include <optional>
 
 #include "libtransmission/transmission.h"
 
@@ -37,7 +38,8 @@ struct tr_torrent;
 
 /**
  * @brief Test to see if the piece matches its metainfo's SHA1 checksum.
+ * @return the result of the test, or an empty optional if the piece could not be read.
  */
-[[nodiscard]] bool tr_ioTestPiece(tr_torrent const& tor, tr_piece_index_t piece);
+[[nodiscard]] std::optional<bool> tr_ioTestPiece(tr_torrent const& tor, tr_piece_index_t piece);
 
 /* @} */

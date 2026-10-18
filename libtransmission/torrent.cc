@@ -850,7 +850,7 @@ bool tr_torrent::is_new_torrent_a_seed()
     }
 
     // check the first piece
-    return ensure_piece_is_checked(0);
+    return ensure_piece_is_checked(0).value_or(false);
 }
 
 void tr_torrent::on_metainfo_updated()
@@ -2029,10 +2029,10 @@ void tr_torrent::set_file_priorities(tr_file_index_t const* files, tr_file_index
 
 // ---
 
-bool tr_torrent::check_piece(tr_piece_index_t const piece) const
+std::optional<bool> tr_torrent::check_piece(tr_piece_index_t const piece) const
 {
     auto const pass = tr_ioTestPiece(*this, piece);
-    tr_logAddTraceTor(this, fmt::format("[LAZY] tr_torrent.checkPiece tested piece {}, pass=={}", piece, pass));
+    tr_logAddTraceTor(this, fmt::format("[LAZY] tr_torrent.checkPiece tested piece {}, pass=={}", piece, pass.value_or(false)));
     return pass;
 }
 
@@ -2274,7 +2274,7 @@ void tr_torrent::on_block_received(tr_block_index_t const block)
             continue;
         }
 
-        if (check_piece(piece))
+        if (check_piece(piece).value_or(false))
         {
             on_piece_completed(piece);
         }
@@ -2710,7 +2710,7 @@ void tr_torrent::mark_changed()
     this->bump_date_changed(tr_time());
 }
 
-[[nodiscard]] bool tr_torrent::ensure_piece_is_checked(tr_piece_index_t piece)
+[[nodiscard]] std::optional<bool> tr_torrent::ensure_piece_is_checked(tr_piece_index_t piece)
 {
     TR_ASSERT(piece < this->piece_count());
 
@@ -2719,11 +2719,11 @@ void tr_torrent::mark_changed()
         return true;
     }
 
-    bool const checked = check_piece(piece);
+    auto const checked = check_piece(piece);
     mark_changed();
     set_dirty();
 
-    checked_pieces_.set(piece, checked);
+    checked_pieces_.set(piece, checked.value_or(false));
     return checked;
 }
 

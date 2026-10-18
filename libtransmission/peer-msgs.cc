@@ -2034,7 +2034,7 @@ void tr_peerMsgsImpl::check_request_timeout(time_t const now)
 
     if (ok)
     {
-        ok = tor_.ensure_piece_is_checked(req.index);
+        ok = tor_.ensure_piece_is_checked(req.index).value_or(false);
 
         if (!ok)
         {

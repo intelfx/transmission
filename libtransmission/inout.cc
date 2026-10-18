@@ -268,8 +268,13 @@ int tr_ioWrite(tr_torrent& tor, tr_block_info::Location const& loc, size_t const
     return error.code();
 }
 
-bool tr_ioTestPiece(tr_torrent const& tor, tr_piece_index_t const piece)
+std::optional<bool> tr_ioTestPiece(tr_torrent const& tor, tr_piece_index_t const piece)
 {
     auto const hash = recalculate_hash(tor, piece);
-    return hash && *hash == tor.piece_hash(piece);
+    if (!hash)
+    {
+        return {};
+    }
+
+    return *hash == tor.piece_hash(piece);
 }
